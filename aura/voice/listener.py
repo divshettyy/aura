@@ -359,6 +359,8 @@ class Listener:
     def _double_check(self) -> None:
         """A near-miss on the wake word: did the last two seconds really contain it?"""
         self._verify_wait = self.VERIFY_COOLDOWN_FRAMES
+        if not self.ring:
+            return
         heard = self.transcribe(np.concatenate(self.ring))
         confirmed = mentions_wake(heard, self.cfg["wake_word"])
         log.info(
@@ -439,12 +441,12 @@ class Listener:
                 stop()
                 self._flush()
                 return []
-            frame = self._next_while_speaking()
-            if frame is None or len(frame) != FRAME:
-                continue
             if self._deaf():
                 stop()
                 return None
+            frame = self._next_while_speaking()
+            if frame is None or len(frame) != FRAME:
+                continue
             if self.barge_in != "voice":
                 continue
             # The microphone hears a little of Aura's own voice. Learn that level from the

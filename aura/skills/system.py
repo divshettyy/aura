@@ -15,6 +15,8 @@ PCT = {"type": "integer", "minimum": 0, "maximum": 100}
 def _resolve_app(hub, name: str):
     """Only names from the config or the Start Menu can be launched - never a raw path."""
     key = name.lower().strip()
+    if not key:
+        raise ToolError("tell me which app")
     apps = hub.cfg["apps"]
     if key in apps:
         return key, apps[key]

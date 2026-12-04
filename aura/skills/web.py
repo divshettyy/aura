@@ -26,7 +26,7 @@ def _go(hub, url: str) -> None:
         parts.scheme not in ("http", "https")
         or not parts.netloc
         or '"' in url
-        or any(c.isspace() for c in url)
+        or any(c.isspace() or ord(c) < 32 or ord(c) == 127 for c in url)
     ):
         raise ToolError("that is not a valid web address")
     hub.platform.open_url(url, hub.cfg["assistant"]["browser"])
@@ -71,7 +71,11 @@ def calendar_draft(hub, title: str, start: str, end: str = "", details: str = ""
     """Opens a pre-filled Google Calendar event for the user to save."""
     try:
         begin = dt.datetime.fromisoformat(start)
+        if begin.tzinfo is not None:
+            begin = begin.astimezone().replace(tzinfo=None)
         finish = dt.datetime.fromisoformat(end) if end else begin + dt.timedelta(hours=1)
+        if finish.tzinfo is not None:
+            finish = finish.astimezone().replace(tzinfo=None)
     except ValueError:
         raise ToolError("times must look like 2026-11-14T15:00")
     if finish <= begin:

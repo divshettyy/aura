@@ -40,12 +40,14 @@ class Speaker:
     def speaking(self) -> bool:
         """True while speaking and for a moment after, so Aura never hears itself. Bounded by
         MAX_UTTERANCE_SECONDS so a wedged SAPI call can't leave the mic blocked indefinitely."""
-        if (
-            self._pending > 0
-            and time.monotonic() - self._speak_started < self.MAX_UTTERANCE_SECONDS
-        ):
+        now = time.monotonic()
+        with self._lock:
+            pending = self._pending
+            started = self._speak_started
+            quiet_since = self.quiet_since
+        if pending > 0 and now - started < self.MAX_UTTERANCE_SECONDS:
             return True
-        return time.monotonic() - self.quiet_since < self.TAIL_SECONDS
+        return now - quiet_since < self.TAIL_SECONDS
 
     def say(self, text: str, wait: bool = True) -> None:
         if not text:
@@ -76,17 +78,21 @@ class Speaker:
     def _worker(self) -> None:
         voice = self._voice
         if voice is None and sys.platform == "win32":
-            import pythoncom
-            import win32com.client
+            try:
+                import pythoncom
+                import win32com.client
 
-            pythoncom.CoInitialize()
-            voice = win32com.client.Dispatch("SAPI.SpVoice")
-            voice.Rate = self.rate
+                pythoncom.CoInitialize()
+                voice = win32com.client.Dispatch("SAPI.SpVoice")
+                voice.Rate = self.rate
+            except Exception as exc:
+                print(f"(speech init failed: {exc})", flush=True)
+                voice = None
         while True:
             item = self._queue.get()
             with self._lock:
                 self._current = item
-            self._speak_started = time.monotonic()
+                self._speak_started = time.monotonic()
             try:
                 if not item.cancel.is_set():
                     print(f"Aura: {item.text}", flush=True)

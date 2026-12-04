@@ -118,9 +118,10 @@ class WindowsPlatform:
         """Shortcut name -> .lnk path, from the per-user and all-users Start Menu."""
         found: dict[str, str] = {}
         for var in ("PROGRAMDATA", "APPDATA"):
-            root = (
-                Path(os.environ.get(var, "")) / "Microsoft" / "Windows" / "Start Menu" / "Programs"
-            )
+            base = os.environ.get(var)
+            if not base:
+                continue
+            root = Path(base) / "Microsoft" / "Windows" / "Start Menu" / "Programs"
             if root.is_dir():
                 for link in root.rglob("*.lnk"):
                     name = link.stem.lower()

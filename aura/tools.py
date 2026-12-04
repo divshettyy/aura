@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from typing import Callable
 
@@ -60,6 +61,8 @@ class Tool:
                 raise ToolError(f"argument '{key}' must be one of {spec['enum']}")
             if isinstance(value, str) and len(value) > MAX_STRING:
                 raise ToolError(f"argument '{key}' is too long")
+            if isinstance(value, float) and not math.isfinite(value):
+                raise ToolError(f"argument '{key}' must be a finite number")
             if (
                 "minimum" in spec
                 and value < spec["minimum"]
@@ -73,7 +76,7 @@ class Tool:
         if self.confirm:
             try:
                 return self.confirm.format(**args)
-            except (KeyError, IndexError):
+            except (KeyError, IndexError, ValueError):
                 pass
         return f"{self.name.replace('_', ' ')} with {args}" if args else self.name.replace("_", " ")
 

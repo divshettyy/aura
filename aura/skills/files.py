@@ -97,6 +97,8 @@ def roots(hub) -> list[Path]:
 
 def guard(hub, path: str, must_exist: bool = True) -> Path:
     """Resolve symlinks and '..' first, then require the result to sit inside an allowed folder."""
+    if not path or not path.strip():
+        raise ToolError("give me a file or folder path")
     try:
         real = expand(path).resolve()
     except (OSError, RuntimeError):
@@ -106,6 +108,13 @@ def guard(hub, path: str, must_exist: bool = True) -> Path:
     if must_exist and not real.exists():
         raise ToolError(f"{real.name} does not exist")
     return real
+
+
+def _mtime(path: Path) -> float:
+    try:
+        return path.stat().st_mtime
+    except OSError:
+        return -1.0
 
 
 def _walk(hub):
@@ -120,6 +129,8 @@ def _walk(hub):
 
 def files_search(hub, query: str) -> str:
     words = query.lower().split()
+    if not words:
+        raise ToolError("tell me what file name to search for")
     hits = []
     for path in _walk(hub):
         if all(w in path.name.lower() for w in words):
@@ -128,7 +139,7 @@ def files_search(hub, query: str) -> str:
                 break
     if not hits:
         return f"No files matching {query}"
-    hits.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+    hits.sort(key=_mtime, reverse=True)
     hub.state.set("last_file", str(hits[0]))
     shown = hits[:8]
     more = f" (and {len(hits) - 8} more)" if len(hits) > 8 else ""
@@ -136,7 +147,7 @@ def files_search(hub, query: str) -> str:
 
 
 def files_recent(hub) -> str:
-    newest = sorted(_walk(hub), key=lambda p: p.stat().st_mtime, reverse=True)[:8]
+    newest = sorted(_walk(hub), key=_mtime, reverse=True)[:8]
     if not newest:
         return "No files found"
     hub.state.set("last_file", str(newest[0]))
@@ -154,6 +165,8 @@ def files_open(hub, path: str) -> str:
 
 def files_read(hub, path: str) -> str:
     real = guard(hub, path)
+    if not real.is_file():
+        raise ToolError(f"{real.name} is not a file")
     if real.suffix.lower() not in TEXT:
         raise ToolError("I can only read plain text files")
     limit = int(hub.cfg["files"]["max_read_kb"]) * 1024
@@ -165,10 +178,14 @@ def files_read(hub, path: str) -> str:
 
 def files_move(hub, source: str, destination: str) -> str:
     src = guard(hub, source)
+    if src in roots(hub):
+        raise ToolError("I won't move a whole root folder")
     dst = guard(hub, destination, must_exist=False)
     if dst.is_dir():
         dst = dst / src.name
-    if dst.exists():
+    if src == dst or src in dst.parents:
+        raise ToolError("I can't move a folder into itself")
+    if dst.exists() or dst.is_symlink():
         raise ToolError(f"{dst.name} already exists there; I won't overwrite it")
     if not dst.parent.is_dir():
         raise ToolError("the destination folder does not exist")
@@ -192,24 +209,31 @@ def _notes_dir(hub) -> Path:
 
 
 def note_add(hub, text: str) -> str:
+    clean = text.strip()
+    if not clean:
+        raise ToolError("tell me what to note down")
     now = dt.datetime.now()
     path = _notes_dir(hub) / f"{now:%Y-%m-%d}.md"
     with path.open("a", encoding="utf-8") as fh:
-        if path.stat().st_size == 0:
+        if os.fstat(fh.fileno()).st_size == 0:
             fh.write(f"# Notes for {now:%A %d %B %Y}\n\n")
-        fh.write(f"- {now:%H:%M} {text.strip()}\n")
+        fh.write(f"- {now:%H:%M} {clean}\n")
     hub.state.set("last_file", str(path))
     return "Noted"
 
 
 def notes_read(hub, date: str = "") -> str:
-    day = date or f"{dt.date.today():%Y-%m-%d}"
+    raw_day = date.strip() or f"{dt.date.today():%Y-%m-%d}"
     try:
-        dt.date.fromisoformat(day)
+        day = dt.date.fromisoformat(raw_day).isoformat()
     except ValueError:
         raise ToolError("the date must look like 2026-11-13")
     path = _notes_dir(hub) / f"{day}.md"
-    return path.read_text(encoding="utf-8") if path.exists() else f"No notes for {day}"
+    return (
+        path.read_text(encoding="utf-8", errors="replace")
+        if path.exists()
+        else f"No notes for {day}"
+    )
 
 
 def register(reg) -> None:

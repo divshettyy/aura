@@ -76,7 +76,11 @@ def _read_anchor(store, path: Path) -> tuple[str, int, str]:
         return "none", 0, ""
     try:
         data = json.loads(raw)
-        return "ok", int(data["count"]), str(data["tip"])
+        count = int(data["count"])
+        tip = str(data["tip"])
+        if count < 0:
+            return "unavailable", 0, ""
+        return "ok", count, tip
     except (ValueError, KeyError, TypeError):
         return "unavailable", 0, ""
 

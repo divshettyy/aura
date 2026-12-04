@@ -39,10 +39,12 @@ class Bus:
         """Deliver everything queued so far (used directly by tests and text mode)."""
         while True:
             try:
-                topic, data = self._queue.get_nowait()
+                item = self._queue.get_nowait()
             except queue.Empty:
                 return
-            self._deliver(topic, data)
+            if item is None:
+                return
+            self._deliver(*item)
 
     def _deliver(self, topic: str, data: dict) -> None:
         for handler in self._handlers(topic):
@@ -52,6 +54,9 @@ class Bus:
                 log.exception("handler failed for %s", topic)
 
     def start(self) -> None:
+        if self._thread is not None and self._thread.is_alive():
+            return
+
         def loop() -> None:
             while True:
                 item = self._queue.get()

@@ -68,7 +68,8 @@ class Hub:
         if tool is None:
             return Result(False, f"There is no action called {name}.")
         try:
-            args = tool.validate(dict(args or {}))
+            raw_args = {} if args is None else (dict(args) if isinstance(args, dict) else args)
+            args = tool.validate(raw_args)
         except ToolError as exc:
             return Result(False, f"I can't do that: {exc}.")
         with self._lock:

@@ -140,6 +140,11 @@ class _ClaudeProcess:
                 sink(line)
         except (OSError, ValueError):
             pass
+        finally:
+            try:
+                stream.close()
+            except OSError:
+                pass
         if mark_end:
             sink(None)  # end of output: the process is gone
 
@@ -193,6 +198,10 @@ class _ClaudeProcess:
             self.proc.wait(timeout=1.5)
         except subprocess.TimeoutExpired:
             self.proc.kill()
+            try:
+                self.proc.wait(timeout=1)
+            except (subprocess.TimeoutExpired, OSError):
+                pass
         except OSError:
             pass
 
@@ -292,7 +301,9 @@ class ClaudeCliBrain:
 
     def command(self) -> tuple[list[str], dict | None]:
         """The argv to run, and the env (if any) it needs. Returns (argv, env)."""
-        base = [str(c) for c in self.hub.cfg["brain"]["claude_command"]]
+        base = [str(c) for c in (self.hub.cfg["brain"].get("claude_command") or [])]
+        if not base:
+            raise RuntimeError("brain.claude_command is empty")
         through_shell = base[-1] in ("-c", "-lc", "-lic", "-ic")  # e.g. inside WSL
         path = self._system_prompt_file()
         # Claude always starts in the sandbox, so a shell on the other side of WSL finds the file by
@@ -431,22 +442,35 @@ class ClaudeCliBrain:
 
 def parse_plan(raw: str) -> dict:
     """Strictly validate the model's JSON. Anything malformed becomes a spoken apology, never an action."""
-    try:
-        data = json.loads(raw[raw.index("{") : raw.rindex("}") + 1])
-    except ValueError:
+    decoder = json.JSONDecoder()
+    objs: list[dict] = []
+    i = 0
+    while (brace := raw.find("{", i)) != -1:
+        try:
+            obj, end = decoder.raw_decode(raw, brace)
+        except ValueError:
+            i = brace + 1
+            continue
+        if isinstance(obj, dict):
+            objs.append(obj)
+        i = end
+    data = next((o for o in objs if o.keys() & {"say", "actions"}), objs[0] if objs else None)
+    if data is None:
         return {
             "say": raw.strip()[:400] or "Sorry, I couldn't work that out.",
             "actions": [],
             "done": True,
         }
+    raw_actions = data.get("actions")
     actions = []
-    for item in data.get("actions") or []:
-        if (
-            isinstance(item, dict)
-            and isinstance(item.get("tool"), str)
-            and isinstance(item.get("args", {}), dict)
-        ):
-            actions.append({"tool": item["tool"], "args": item.get("args") or {}})
+    if isinstance(raw_actions, list):
+        for item in raw_actions:
+            if (
+                isinstance(item, dict)
+                and isinstance(item.get("tool"), str)
+                and isinstance(item.get("args", {}), dict)
+            ):
+                actions.append({"tool": item["tool"], "args": item.get("args") or {}})
     return {
         "say": str(data.get("say") or ""),
         "actions": actions[:8],
@@ -544,8 +568,8 @@ class ApiBrain:
 def choose(hub):
     """Pick a brain according to brain.provider. Returns (brain or None, human-readable description)."""
     provider = hub.cfg["brain"]["provider"]
-    cli = hub.cfg["brain"]["claude_command"]
-    cli_found = shutil.which(str(cli[0])) is not None
+    cli = hub.cfg["brain"].get("claude_command") or []
+    cli_found = bool(cli) and shutil.which(str(cli[0])) is not None
     if provider in ("claude_cli", "auto") and cli_found:
         return ClaudeCliBrain(hub), "Claude Code CLI (your Claude subscription)"
     if provider in ("api", "auto") and secrets.get("anthropic_api_key"):

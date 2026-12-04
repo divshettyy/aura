@@ -32,6 +32,9 @@ def _merge(base: dict, extra: dict) -> dict:
     for key, value in (extra or {}).items():
         if isinstance(value, dict) and isinstance(out.get(key), dict):
             out[key] = _merge(out[key], value)
+        elif value is None and isinstance(out.get(key), (dict, list)):
+            # Empty YAML sections (e.g. "apps:" with only comments) parse as None; keep defaults.
+            continue
         else:
             out[key] = value
     return out

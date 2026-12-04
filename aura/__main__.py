@@ -54,7 +54,7 @@ def _logging(console: bool) -> None:
 
 def _single_instance():
     """Hold an exclusive lock so two Auras never fight over the microphone."""
-    handle = open(config.data_dir() / "aura.lock", "w")
+    handle = open(config.data_dir() / "aura.lock", "a")
     try:
         if IS_WINDOWS:
             import msvcrt
@@ -65,6 +65,7 @@ def _single_instance():
 
             fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
+        handle.close()
         sys.exit("Aura is already running.")
     return handle
 
@@ -215,6 +216,8 @@ def cmd_run(args) -> None:
         listener.run()
     except KeyboardInterrupt:
         print("\nBye.")
+    finally:
+        lock.close()
 
 
 def _text_hub(keep_warm: bool = True):
@@ -484,7 +487,9 @@ def cmd_audit(args) -> None:
         good, message = audit.verify(path)
         print(message)
         sys.exit(0 if good else 1)
-    lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
+    if args.lines <= 0 or not path.exists():
+        return
+    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
     print("\n".join(lines[-args.lines :]))
 
 

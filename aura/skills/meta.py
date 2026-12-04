@@ -59,6 +59,10 @@ def get_time(hub) -> str:
 
 
 def reminder_set(hub, text: str, minutes: int = 0, at: str = "") -> str:
+    clean = text.strip()
+    if not clean:
+        raise ToolError("tell me what to remind you about")
+    at = at.strip()
     if bool(minutes) == bool(at):
         raise ToolError("give either minutes from now or a time, not both")
     if minutes:
@@ -68,11 +72,13 @@ def reminder_set(hub, text: str, minutes: int = 0, at: str = "") -> str:
             due = dt.datetime.fromisoformat(at)
         except ValueError:
             raise ToolError("the time must look like 2026-11-14T15:00")
+        if due.tzinfo is not None:
+            due = due.astimezone().replace(tzinfo=None)
         if due <= dt.datetime.now():
             raise ToolError("that time has already passed")
-    hub.state.add_reminder(due.timestamp(), text.strip())
+    hub.state.add_reminder(due.timestamp(), clean)
     same_day = due.date() == dt.date.today()
-    return f"I'll remind you to {text.strip()} at {due:%H:%M}" + (
+    return f"I'll remind you to {clean} at {due:%H:%M}" + (
         "" if same_day else f" on {due:%A %d %B}"
     )
 
@@ -190,7 +196,7 @@ def stopwatch(hub, action: str) -> str:
         return "Stopwatch started"
     if not started:
         raise ToolError("the stopwatch is not running")
-    elapsed = _span(time.time() - float(started))
+    elapsed = _span(max(0.0, time.time() - float(started)))
     if action == "stop":
         hub.state.set("stopwatch_started", None)
         return f"Stopwatch stopped at {elapsed}"
@@ -209,6 +215,8 @@ def run_command(hub, name: str) -> str:
     argv = hub.cfg["commands"].get(name.lower().strip())
     if not argv:
         raise ToolError(f"there is no saved command called {name}")
+    if not isinstance(argv, (list, tuple)):
+        raise ToolError(f"saved command {name} is misconfigured")
     hub.platform.run_visible([str(a) for a in argv])
     return f"Running {name}"
 

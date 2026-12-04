@@ -38,6 +38,9 @@ class Automation:
 
         def check(owner: str, steps) -> None:
             for step in steps or []:
+                if not isinstance(step, dict):
+                    found.append(f"{owner}: each step must be a mapping")
+                    continue
                 if "tool" in step:
                     tool = self.hub.tools.get(step["tool"])
                     if not tool:
@@ -64,10 +67,13 @@ class Automation:
                     dt.time.fromisoformat(str(rule["at"]))
                 except ValueError:
                     found.append(f"{label}: 'at' must look like \"09:00\" (with quotes)")
-                bad = [d for d in rule.get("days", []) if d not in DAYS]
+                bad = [d for d in (rule.get("days") or []) if d not in DAYS]
                 if bad:
                     found.append(f"{label}: unknown day(s) {bad}")
             check(label, rule.get("do"))
+        for name, argv in (self.hub.cfg.get("commands") or {}).items():
+            if not isinstance(argv, (list, tuple)) or not argv:
+                found.append(f"command '{name}': must be a non-empty list of arguments")
         return found
 
     # execution -------------------------------------------------------
@@ -156,3 +162,6 @@ class Automation:
                     log.exception("tick failed")
 
         threading.Thread(target=loop, name="aura-clock", daemon=True).start()
+
+    def stop(self) -> None:
+        self._stop.set()
