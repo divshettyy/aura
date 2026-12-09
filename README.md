@@ -7,7 +7,7 @@
 [![Last Commit](https://img.shields.io/github/last-commit/divshettyy/aura)](https://github.com/divshettyy/aura/commits)
 
 > Wake word → offline STT → permission-gated actions → Claude brain.  
-> No cloud. No subscription. No data leaves your machine.
+> Speech recognition and built-in phrases run on-device. Free-form requests use the authenticated Claude CLI and send prompt text to the model provider.
 
 ---
 
@@ -136,7 +136,7 @@ voice:
   language: en-us
 
 brain:
-  # Claude via WSL — runs locally, no cloud API
+  # Claude via WSL — local CLI client for the hosted model
   claude_command: [wsl, -d, kali-linux, --, bash, -lic]
 
 files:
@@ -154,8 +154,7 @@ apps:
 ## 🔒 Privacy
 
 - **No audio upload** — Vosk STT runs entirely on-device
-- **No cloud dependency** — Claude brain runs in local WSL
-- **No telemetry** — zero outbound connections from Aura itself
+- **Model requests** — The Claude CLI runs in WSL and uses the configured Claude account. Built-in phrases are handled locally.
 - **Permission gate** — file writes, app launches, power ops all require spoken confirmation
 
 ---
@@ -173,7 +172,7 @@ Test suite includes 318+ phrase sentences with must-not-match cases to prevent o
 
 ## 🤝 Contributing
 
-See [CONTRIBUTING.md](.github/CONTRIBUTING.md). Ideas for new tools: file a [Feature Request](../../issues/new?template=feature_request.md).
+Use the [issue tracker](https://github.com/divshettyy/aura/issues) to propose a tool or report a bug.
 
 ---
 
