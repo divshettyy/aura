@@ -29,6 +29,11 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install project (with dev extras)
-        run: pip install -e ".[dev]"
+        run: pip install ".[dev]"
+      - name: Check the installed command and bundled configuration
+        working-directory: ${{ runner.temp }}
+        run: |
+          $env:PYTHONIOENCODING = "utf-8"
+          python -c "import subprocess, yaml; output = subprocess.check_output(['aura', 'config', '--defaults']); assert isinstance(yaml.safe_load(output)['voice'], dict)"
       - name: Run tests
         run: python -m pytest -q

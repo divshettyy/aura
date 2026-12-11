@@ -64,5 +64,6 @@ if ((Read-Host "Start Aura at sign-in? (y/n)") -eq "y") {
 
 Step "Checking the installation"
 & $vpy -m aura doctor
+if ($LASTEXITCODE -ne 0) { throw "Aura was installed, but the health check failed. Review the failed checks above, then run aura doctor again." }
 Write-Host "`nDone. Try:   aura text     (type commands)" -ForegroundColor Green
 Write-Host "Then:        aura run      (voice: say 'hey jarvis')" -ForegroundColor Green
