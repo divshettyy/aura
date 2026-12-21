@@ -62,6 +62,24 @@ aura run
 
 ---
 
+### Check recording timing offline
+
+Run these after installation. The first command generates a tone in memory. The second reads a local mono 16 kHz, 16-bit PCM WAV up to 60 seconds long.
+
+```console
+python -m aura.voice.check_wav --demo
+python -m aura.voice.check_wav sample.wav --noise-floor 80
+```
+
+The check runs the recorder once with the bundled timing defaults. It requires no microphone, account, speech model or network. It never transcribes, saves a recording or runs an action.
+
+- For the demo, the first loud frame starts at 640 ms. Audio is kept from 400 ms to 2,080 ms, including the brief lead-in.
+- A number in `first_loud_after_stop_ms` means more loud audio followed the stop. Listen near that timestamp for a missed word, a second sentence or background noise. A `null` value means there were no later frames above threshold.
+- `--noise-floor` is the room's RMS level in raw PCM units. The threshold is the greater of 150 and three times that level. Omit the flag to try the minimum threshold.
+- `full_scale_samples` counts samples at either limit. Repeated peaks can indicate clipping. Loudness alone cannot identify speech.
+
+Timings use 80 ms frames, with the final partial frame measured at its actual length. A short file can end before the usual silence timeout.
+
 ## 🛠️ 44 Built-in Tools
 
 ### System & Hardware
