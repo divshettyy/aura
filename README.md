@@ -1,9 +1,9 @@
 # 🎙️ Aura — Local Voice Assistant for Windows
 
-[![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://python.org)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://python.org)
 [![Windows](https://img.shields.io/badge/platform-Windows-blue)](https://microsoft.com/windows)
 [![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-505%20passing-brightgreen)](tests/)
+[![Tests](https://img.shields.io/badge/tests-506%20passing-brightgreen)](tests/)
 [![Last Commit](https://img.shields.io/github/last-commit/divshettyy/aura)](https://github.com/divshettyy/aura/commits)
 
 > Wake word → offline STT → permission-gated actions → Claude brain.  
@@ -16,10 +16,10 @@
 | Feature | Detail |
 |---------|--------|
 | 🔊 Wake word | "Hey Jarvis" — configurable threshold, local detection |
-| 🎤 Offline STT | Vosk — speech-to-text with no internet |
+| 🎤 Offline STT | faster-whisper — speech-to-text with no internet |
 | ⚡ 44 built-in tools | Volume, brightness, apps, files, clipboard, calculator, timers, and more |
 | 🔒 Permission gate | Every destructive action requires spoken confirmation |
-| 🧠 Claude brain | Free-form requests answered by Claude via WSL |
+| 🧠 Claude brain | Free-form requests answered by Claude (local CLI, API fallback) |
 | ⌨️ Hotkey | Ctrl+Alt+J for instant activation without wake word |
 | 🚀 Fast | Built-in phrases: 1.5–1.8s · Claude responses: ~5.5s |
 
@@ -29,10 +29,10 @@
 
 ```
 Microphone
-  └── Wake word detector (local, Vosk keyword)
-        └── Speech-to-text (Vosk — fully offline)
+  └── Wake word detector (local, openWakeWord)
+        └── Speech-to-text (faster-whisper — fully offline)
               ├── Built-in phrase matcher ──► response in 1.5s
-              └── Claude brain (WSL) ──────► response in 5.5s
+              └── Claude brain (CLI) ──────► response in 5.5s
                     └── Action executor (permission-gated)
                           └── TTS output (Windows SAPI)
 ```
@@ -41,7 +41,7 @@ Microphone
 
 ## 🚀 Quick Start
 
-**Requirements:** Windows 10/11, Python 3.9+, [Vosk model](https://alphacephei.com/vosk/models)
+**Requirements:** Windows 10/11, Python 3.10+. Wake-word and speech models download on first setup; after that, recognition runs offline.
 
 ```powershell
 # 1. Clone and install
@@ -136,8 +136,8 @@ voice:
   language: en-us
 
 brain:
-  # Claude via WSL — local CLI client for the hosted model
-  claude_command: [wsl, -d, kali-linux, --, bash, -lic]
+  # Local Claude CLI client for the hosted model
+  claude_command: [claude]
 
 files:
   roots:
@@ -153,8 +153,8 @@ apps:
 
 ## 🔒 Privacy
 
-- **No audio upload** — Vosk STT runs entirely on-device
-- **Model requests** — The Claude CLI runs in WSL and uses the configured Claude account. Built-in phrases are handled locally.
+- **No audio upload** — openWakeWord + faster-whisper run entirely on-device
+- **Model requests** — Free-form requests send prompt text (never raw audio) via the configured Claude CLI/account. Built-in phrases are handled locally.
 - **Permission gate** — file writes, app launches, power ops all require spoken confirmation
 
 ---
@@ -163,12 +163,21 @@ apps:
 
 ```powershell
 %LOCALAPPDATA%\Aura\venv\Scripts\python.exe -m pytest -q tests/
-# 505 passed, 1 skipped
+# 506 passed, 1 skipped
 ```
 
 Test suite includes 318+ phrase sentences with must-not-match cases to prevent over-triggering.
 
 ---
+
+## ⚠️ Honest limits
+
+- Windows-only; the full voice loop still needs proof with the owner's
+  voice/headset on their laptop (see CHANGELOG).
+- Email and calendar are draft/open-only — no real send/create APIs yet,
+  and there is no scheduler beyond reminders.
+- No in-app/UI automation and no Muse integration yet; a text-only Muse
+  adapter is planned (verify the real Muse route first, never raw audio).
 
 ## 🤝 Contributing
 
