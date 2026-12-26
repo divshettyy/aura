@@ -3,9 +3,9 @@
 import datetime as dt
 
 import pytest
-from aura.state import State
 
 from aura.scheduler import Scheduler, next_run, validate_job
+from aura.state import State
 from aura.ui_automation import NullUIAutomation, UIAction
 
 
