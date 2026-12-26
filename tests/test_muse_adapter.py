@@ -70,9 +70,7 @@ def test_disabled_by_default_falls_back_without_asking():
 def test_gate_blocks_send_without_confirmation_and_shows_exact_text():
     adapter, prompts = FakeAdapter(), []
     svc = service(adapter)
-    reply = svc.send_text(
-        "check my mail", confirm=lambda p: prompts.append(p) or False
-    )
+    reply = svc.send_text("check my mail", confirm=lambda p: prompts.append(p) or False)
     assert adapter.sent == []
     assert "nothing was sent" in reply
     assert "'check my mail'" in prompts[0]  # exact text shown before it leaves
@@ -206,7 +204,6 @@ def test_hub_routes_only_when_enabled_and_local_first(hub):
     reply = hub.handle("check my mail", source="text")
     assert "Muse unreachable" in reply and "not configured" in reply
     audit_lines = [
-        json.loads(line)
-        for line in (Path(hub.audit.path)).read_text(encoding="utf-8").splitlines()
+        json.loads(line) for line in (Path(hub.audit.path)).read_text(encoding="utf-8").splitlines()
     ]
     assert any(e["kind"] == "muse_request" for e in audit_lines)

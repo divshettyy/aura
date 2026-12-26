@@ -56,9 +56,7 @@ class Hub:
         # nothing is sent). Gate/audit/fallback live in MuseService.
         from .brain.muse_adapter import MuseConfig, MuseService
 
-        self.muse = MuseService(
-            config=MuseConfig.from_dict(self.cfg.get("muse")), audit=self.audit
-        )
+        self.muse = MuseService(config=MuseConfig.from_dict(self.cfg.get("muse")), audit=self.audit)
         from .brain.local import LocalBrain
 
         self.local = LocalBrain(self)
