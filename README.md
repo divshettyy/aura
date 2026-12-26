@@ -177,6 +177,15 @@ apps:
 
 Test suite includes 318+ phrase sentences with must-not-match cases to prevent over-triggering.
 
+### Offline recorder diagnostics
+
+Run `python -m aura.voice.check_wav --demo` for a generated test tone, or
+`python -m aura.voice.check_wav path/to/sample.wav` for an existing local
+16 kHz mono 16-bit PCM WAV of at most 60 seconds. The diagnostic reports
+threshold, detection, retained timing, and clipped samples as JSON. It does
+not start the microphone, speech recognition, or any automation, and does
+not write or upload audio. A WAV replay is not a live headset test.
+
 ---
 
 ## Honest limits
