@@ -159,3 +159,17 @@ policy:
   max_tool_calls_per_request: 12
   # Change any action's level: safe | confirm | critical | blocked
   overrides: {}
+
+# Persistent scheduler (aura/scheduler.py): one-shot/daily/weekly jobs
+# stored in state.db, fired by the automation tick only while Aura runs.
+# Not Windows Task Scheduler; does not wake the laptop. Off by default.
+scheduler:
+  enabled: false
+
+# UI automation (aura/ui_automation.py): SCAFFOLD ONLY. No backend clicks
+# inside apps yet; the shipped backend refuses plainly. Allowlist names
+# the only apps a future, Windows-proven backend may target. Password
+# fields are never typed into or read.
+ui_automation:
+  enabled: false
+  allowlist: []

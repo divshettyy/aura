@@ -8,6 +8,7 @@ import logging
 import threading
 
 from .policy import Turn
+from .scheduler import Scheduler
 from .tools import ToolError
 
 log = logging.getLogger("aura.automation")
@@ -25,6 +26,8 @@ class Automation:
         self._fired: set[str] = set()
         self._battery_warned = False
         self._stop = threading.Event()
+        sched_cfg = hub.cfg.get("scheduler") or {}
+        self.scheduler = Scheduler(hub.state, enabled=bool(sched_cfg.get("enabled", False)))
         for rule in hub.cfg["rules"]:
             if "event" in rule:
                 hub.bus.subscribe(
@@ -129,6 +132,18 @@ class Automation:
     # clock, reminders, battery --------------------------------------
     def tick(self, now: dt.datetime | None = None) -> None:
         now = now or dt.datetime.now()
+
+        # Persistent scheduler jobs (disabled by default). Steps run as an
+        # automation turn, so the policy gate denies critical/locked
+        # confirm actions unattended exactly as for clock rules.
+        def _run_job(job):
+            self.hub.audit.record("scheduled_job", name=job.get("name"))
+            text = self.run_steps(job.get("do"), {})
+            if text:
+                self.hub.speak(text)
+            return text or "done"
+
+        self.scheduler.tick(now, _run_job)
         for rid, _due, text in self.hub.state.take_due_reminders(now.timestamp()):
             self.hub.bus.publish("reminder.due", id=rid, text=text)
         stamp = now.strftime("%Y-%m-%d %H:%M")
