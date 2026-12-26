@@ -143,6 +143,18 @@ rules:
 monitors:
   battery_low_percent: 20
 
+# Muse adapter (text only). There is no public API to a personal Muse agent
+# today; the planned transport is Muse Mail (async email from an address you
+# verified with Muse). No transport is implemented yet, so enabling this
+# currently falls back to the local brain and says so. When the transport
+# lands, put YOUR Muse Mail address in your local config.yaml only - never
+# commit it, and never paste it in chat.
+muse:
+  enabled: false
+  transport: muse_mail
+  to: ""
+  audit_full_text: false   # audit log stores text hash + length unless true
+
 policy:
   max_tool_calls_per_request: 12
   # Change any action's level: safe | confirm | critical | blocked

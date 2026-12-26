@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased: Muse adapter interface (text only, no transport)
+
+`aura/brain/muse_adapter.py` adds the seam for asking Muse memory/mail/
+reminder questions without inventing an API: there is no documented public
+API to a personal Muse agent, so the planned route is Muse Mail (async,
+verified-sender email), documented honestly in the README. This change ships
+only the protocol, a Null adapter that sends nothing, config
+(`muse.enabled: false` by default), the first-send-per-session spoken
+confirmation showing the exact text, audit entries (hash + length), local
+fallback with at most one retry, and tests. No transport, no credentials,
+no committed address; the mail transport is a separate change after a real
+round-trip on the owner's laptop.
+
 ## 2026-11-15: project is in git and on GitHub
 
 The source is now a git repository with a private GitHub repo, `divshettyy/aura`. Before the

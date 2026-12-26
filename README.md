@@ -3,7 +3,7 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://python.org)
 [![Windows](https://img.shields.io/badge/platform-Windows-blue)](https://microsoft.com/windows)
 [![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-506%20passing-brightgreen)](tests/)
+[![Tests](https://img.shields.io/badge/tests-532%20passing-brightgreen)](tests/)
 [![Last Commit](https://img.shields.io/github/last-commit/divshettyy/aura)](https://github.com/divshettyy/aura/commits)
 
 > Wake word → offline STT → permission-gated actions → Claude brain.  
@@ -156,6 +156,15 @@ apps:
 - **No audio upload** — openWakeWord + faster-whisper run entirely on-device
 - **Model requests** — Free-form requests send prompt text (never raw audio) via the configured Claude CLI/account. Built-in phrases are handled locally.
 - **Permission gate** — file writes, app launches, power ops all require spoken confirmation
+- **Muse adapter (interface only)** — text-only seam for asking Muse about
+  memory/mail/reminders. There is **no public API to a personal Muse agent
+  today**, so Aura does not invent one: the planned transport is Muse Mail
+  (async email from an address you verified with Muse; the reply appears in
+  Muse/email and Aura cannot read it back yet). No transport is implemented
+  yet — the default adapter sends nothing, routing needs a spoken "yes"
+  showing the exact text, every request is audit-logged by hash + length,
+  raw audio/files are never sent, and failure falls back to the local brain.
+  Voice conversation with Muse works in the Muse mobile/web apps, not via Aura.
 
 ---
 
@@ -163,7 +172,7 @@ apps:
 
 ```powershell
 %LOCALAPPDATA%\Aura\venv\Scripts\python.exe -m pytest -q tests/
-# 506 passed, 1 skipped
+# 532 passed, 1 skipped
 ```
 
 Test suite includes 318+ phrase sentences with must-not-match cases to prevent over-triggering.
@@ -176,8 +185,10 @@ Test suite includes 318+ phrase sentences with must-not-match cases to prevent o
   voice/headset on their laptop (see CHANGELOG).
 - Email and calendar are draft/open-only — no real send/create APIs yet,
   and there is no scheduler beyond reminders.
-- No in-app/UI automation and no Muse integration yet; a text-only Muse
-  adapter is planned (verify the real Muse route first, never raw audio).
+- No in-app/UI automation. Muse integration is interface-only so far
+  (`aura/brain/muse_adapter.py`): no transport, no credentials, nothing is
+  sent. The Muse Mail transport ships only after a real round-trip on the
+  owner's laptop with a verified sender address entered locally.
 
 ## 🤝 Contributing
 

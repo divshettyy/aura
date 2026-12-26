@@ -52,6 +52,11 @@ class Hub:
         self.speak = lambda text: print(f"Aura: {text}")
         self.confirm_voice = lambda prompt: False
         self.brain = None
+        # Text-only Muse adapter seam (interface only; Null transport, so
+        # nothing is sent). Gate/audit/fallback live in MuseService.
+        from .brain.muse_adapter import MuseConfig, MuseService
+
+        self.muse = MuseService(config=MuseConfig.from_dict(self.cfg.get("muse")), audit=self.audit)
         from .brain.local import LocalBrain
 
         self.local = LocalBrain(self)
@@ -136,6 +141,16 @@ class Hub:
         turn = Turn(source)
         self.audit.record("heard", text=text, source=source)
         reply = self.local.handle(text, turn)
+        if reply is None and self.muse.enabled:
+            from .brain.muse_adapter import should_route_to_muse
+
+            if should_route_to_muse(text):
+                reply = self.muse.send_text(
+                    text,
+                    context={"now": self.context()["now"], "source": source},
+                    confirm=self.confirm_voice,
+                    fallback=lambda t: self.brain.handle(t, turn) if self.brain else None,
+                )
         if reply is None and self.brain is not None:
             try:
                 reply = self.brain.handle(text, turn)
