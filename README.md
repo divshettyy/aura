@@ -1,4 +1,4 @@
-# 🎙️ Aura — Local Voice Assistant for Windows
+# Aura — Local Voice Assistant for Windows
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://python.org)
 [![Windows](https://img.shields.io/badge/platform-Windows-blue)](https://microsoft.com/windows)
@@ -11,21 +11,21 @@
 
 ---
 
-## ✨ Features
+## Features
 
 | Feature | Detail |
 |---------|--------|
-| 🔊 Wake word | "Hey Jarvis" — configurable threshold, local detection |
-| 🎤 Offline STT | faster-whisper — speech-to-text with no internet |
-| ⚡ 44 built-in tools | Volume, brightness, apps, files, clipboard, calculator, timers, and more |
-| 🔒 Permission gate | Every destructive action requires spoken confirmation |
-| 🧠 Claude brain | Free-form requests answered by Claude (local CLI, API fallback) |
-| ⌨️ Hotkey | Ctrl+Alt+J for instant activation without wake word |
-| 🚀 Fast | Built-in phrases: 1.5–1.8s · Claude responses: ~5.5s |
+| Wake word | "Hey Jarvis" — configurable threshold, local detection |
+| Offline STT | faster-whisper — speech-to-text with no internet |
+| 44 built-in tools | Volume, brightness, apps, files, clipboard, calculator, timers, and more |
+| Permission gate | Every destructive action requires spoken confirmation |
+| Claude brain | Free-form requests answered by Claude (local CLI, API fallback) |
+| Hotkey | Ctrl+Alt+J for instant activation without wake word |
+| Fast | Built-in phrases: 1.5–1.8s · Claude responses: ~5.5s |
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ```
 Microphone
@@ -39,7 +39,7 @@ Microphone
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 **Requirements:** Windows 10/11, Python 3.10+. Wake-word and speech models download on first setup; after that, recognition runs offline.
 
@@ -62,7 +62,7 @@ aura run
 
 ---
 
-## 🛠️ 44 Built-in Tools
+## 44 Built-in Tools
 
 ### System & Hardware
 | Tool | What it does |
@@ -125,7 +125,7 @@ aura run
 
 ---
 
-## ⚙️ Configuration
+## Configuration
 
 Edit `%APPDATA%\Aura\config.yaml`:
 
@@ -151,7 +151,7 @@ apps:
 
 ---
 
-## 🔒 Privacy
+## Privacy
 
 - **No audio upload** — openWakeWord + faster-whisper run entirely on-device
 - **Model requests** — Free-form requests send prompt text (never raw audio) via the configured Claude CLI/account. Built-in phrases are handled locally.
@@ -168,7 +168,7 @@ apps:
 
 ---
 
-## 🧪 Tests
+## Tests
 
 ```powershell
 %LOCALAPPDATA%\Aura\venv\Scripts\python.exe -m pytest -q tests/
@@ -179,7 +179,7 @@ Test suite includes 318+ phrase sentences with must-not-match cases to prevent o
 
 ---
 
-## ⚠️ Honest limits
+## Honest limits
 
 - Windows-only; the full voice loop still needs proof with the owner's
   voice/headset on their laptop (see CHANGELOG).
@@ -190,12 +190,12 @@ Test suite includes 318+ phrase sentences with must-not-match cases to prevent o
   sent. The Muse Mail transport ships only after a real round-trip on the
   owner's laptop with a verified sender address entered locally.
 
-## 🤝 Contributing
+## Contributing
 
 Use the [issue tracker](https://github.com/divshettyy/aura/issues) to propose a tool or report a bug.
 
 ---
 
-## 📄 License
+## License
 
 MIT © Divith Shetty
