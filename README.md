@@ -183,9 +183,17 @@ Test suite includes 318+ phrase sentences with must-not-match cases to prevent o
 
 - Windows-only; the full voice loop still needs proof with the owner's
   voice/headset on their laptop (see CHANGELOG).
-- Email and calendar are draft/open-only — no real send/create APIs yet,
-  and there is no scheduler beyond reminders.
-- No in-app/UI automation. Muse integration is interface-only so far
+- Email and calendar are draft/open-only — no real send/create APIs yet.
+- Scheduler (`aura/scheduler.py`, off by default): persistent
+  one-shot/daily/weekly jobs fired by the automation tick while Aura
+  runs, through the same policy gate as clock rules. It is not Windows
+  Task Scheduler and does not wake the laptop; missed jobs beyond a
+  2-hour grace are skipped, not replayed.
+- No in-app/UI automation yet: `aura/ui_automation.py` is a scaffold
+  (named-control actions, app allowlist, password fields blocked,
+  confirm-before-run, audit) whose shipped backend refuses plainly and
+  clicks nothing. A real backend needs Windows UI Automation proof on
+  the owner's laptop first. Muse integration is interface-only so far
   (`aura/brain/muse_adapter.py`): no transport, no credentials, nothing is
   sent. The Muse Mail transport ships only after a real round-trip on the
   owner's laptop with a verified sender address entered locally.
