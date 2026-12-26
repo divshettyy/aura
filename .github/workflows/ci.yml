@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, "commercial-upgrade/**"]
   pull_request:
     branches: [main]
 
@@ -35,5 +35,7 @@ jobs:
         run: |
           $env:PYTHONIOENCODING = "utf-8"
           python -c "import subprocess, yaml; output = subprocess.check_output(['aura', 'config', '--defaults']); assert isinstance(yaml.safe_load(output)['voice'], dict)"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m aura.voice.check_wav --demo
       - name: Run tests
         run: python -m pytest -q
