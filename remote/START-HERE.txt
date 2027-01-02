@@ -1,0 +1,121 @@
+AURA REMOTE 2    |    Android 9+ and Windows 10/11    |    Preview 0.2.0
+
+1   Pair before leaving home
+
+Install Aura-Remote-0.2.0.apk on Android. It uses a new package ID so
+you can keep the old preview. Pairing and settings do not transfer.
+Allow notifications, enroll a fingerprint and select an English Android
+speech service and text-to-speech engine. Use the phone's media output
+chooser for Bluetooth earbuds.
+
+Stop the older laptop companion. Extract this entire ZIP on the laptop.
+Install Python 3.12 with the py launcher if you don't already have the
+Aura virtual environment. Install https://tailscale.com/download on both
+devices. Sign in to the same personal account and connect. Use a personal
+Windows machine with a non-sensitive name. In the Tailscale DNS console
+enable MagicDNS and HTTPS certificates. Issued certificate hostnames
+are publicly logged. Use Serve, never Funnel. Do not open a router port.
+
+Double-click windows > Aura Tray.cmd. The first launch needs internet
+to create a local Python environment in %LOCALAPPDATA%\Aura\remote-tray-v2
+and install pystray and Pillow. Open the hidden icons arrow in the Windows
+taskbar. Look for the mint waveform and choose Pairing details. Enter
+the laptop's full .ts.net name and 10-digit code on your phone.
+The code lasts 5 minutes. After 5 incorrect tries use New pairing.
+One phone per session. Do not share the code.
+
+If the tray exits, run windows > Start Aura.cmd in console mode to see
+the Tailscale prompt and resolve HTTPS or port 8443 issues. Close that
+window before restarting the tray. Only run one copy. This build expects
+Tailscale under Program Files and allows the same Tailscale login only.
+The console fallback supports due reminders but has no Mark task done menu.
+
+2   Try these commands
+
+Tap to speak for each turn. You can also type a phrase and tap Send.
+- Battery status, then "What about now?"
+- Volume up, then "A bit more" or "The other way"
+- Next track, then "Another one"
+- Open calculator. Open notepad. Toggle mute. Play or pause.
+- Lock my laptop. A biometric must succeed before the phone requests it.
+- Remind me in 10 minutes to call home
+- Save idea compare three microphone recordings
+- Ask Muse to make a study plan for next week
+
+Follow-ups last 90 seconds after a supported successful command.
+They do not repeat sensitive actions. Playback and mute are toggles.
+Voice feedback speaks command results while the app has focus. Settings
+can turn it off. Speech recognition is push-to-talk. Android may process
+audio online. Typed input works if recognition is unavailable.
+
+3   Muse Mail
+
+Find your personal address in Muse. Verify your own external sender in
+Muse settings. Tap Ask Muse or use the voice phrase. The first use asks
+you to save your personal Muse address. Review the text, authenticate,
+choose the verified sender in the phone's mail app, check the populated
+address and message, and press Send yourself. Check Muse or email for
+the answer. This handoff also works without an active Windows session.
+Aura does not read replies, verify delivery, send mail automatically,
+or grant Muse control of Windows. A compatible mail app is required.
+Android chooses the enrolled biometric. No PIN fallback is implemented.
+This is an app-side check. Windows authenticates the paired session.
+https://www.meta.com/en-gb/help/superintelligence/1608220770565889/
+
+4   Reminders and notifications
+
+Use relative times of 1 minute up to 30 days. Numerals work for all
+supported durations. Example "Remind me in 2 hours to check the oven".
+Use a short single-line title. Review the displayed local date and time.
+An online laptop must accept the reminder first. Windows stores it
+in %APPDATA%\Aura\remote-reminders.db. The phone then schedules a local
+alert. Keep both clocks accurate. Overdue pending reminders appear after
+the companion starts. A laptop asleep or powered off cannot deliver alerts.
+
+On Windows, right-click the tray icon > Mark task done. Select one of
+the first 10 pending tasks and confirm. The phone checks the most recent
+40 completions for its own tasks and cancels matching scheduled alerts
+when it learns they were completed. This does not monitor unrelated
+programs or infer that a Muse task finished.
+
+The phone checks for completion, saved ideas and battery at or below
+20% while on battery power. It checks around once a minute with Aura
+open, or requests a background job every 15 minutes. Android may defer
+both the job and alarms. Tap Sync for an immediate check. Enable Android
+notifications and review Samsung battery restrictions if checks lag.
+Alerts are best effort. Do not rely on this preview for critical alarms.
+Tray notifications and notification previews may display reminder text.
+
+5   Offline ideas
+
+Once paired, say "Save idea ..." and confirm. The Outbox holds encrypted
+notes for the specific laptop name, including when disconnected. Reconnect
+to the same laptop and tap Sync or wait for the next check. Up to 8 notes
+are sent per check. Up to 100 single-line notes per laptop, each at most
+1,000 characters. No automatic replay of commands or mail. Notes are
+inert text files in %APPDATA%\Aura\ideas. Identical notes are deduplicated.
+AURA_HOME overrides the Windows data location if configured.
+
+Before pairing, use Type idea or Dictate idea. These drafts stay on the
+phone until you pair, choose Review phone drafts, authenticate and explicitly
+queue a draft for that laptop. Outbox access is also biometric protected.
+Uninstalling or clearing Android app data deletes unsynced drafts.
+
+6   Access and field check
+
+Pause in the tray blocks new requests. New pairing revokes the previous
+phone. Quit and revoke stops the session. Forget pairing on Android
+removes the stored session but preserves drafts and pending local reminders.
+A laptop restart requires a new pairing. Do not leave Windows unlocked
+in an insecure location. Windows lock can block media and app launches.
+Aura cannot wake or unlock Windows.
+
+Check these before relying on the remote away from home.
+[ ] Tap Status on Wi-Fi. Turn Wi-Fi off and repeat over mobile data.
+[ ] Connect earbuds. Ask for battery status, then "What about now?"
+[ ] Cancel the lock biometric. Confirm Windows stayed unlocked.
+[ ] Create a two-minute reminder. Verify the Windows and Android alerts.
+[ ] Mark the task done in the tray. Tap Sync. Verify the completion alert.
+[ ] Pause the tray, queue a note, resume, sync and check the ideas folder.
+[ ] Open a Muse draft and cancel before sending. Check the recipient.
+[ ] Quit the tray. Verify the phone no longer controls the laptop.

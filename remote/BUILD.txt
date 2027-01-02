@@ -1,0 +1,23 @@
+Aura Remote 0.2.0  /  January 2027
+
+Android ID in.divith.auraremote.next, min API 28, target 34.
+Build on Linux with JDK 21, Android SDK platform 35, build-tools 34.0.0
+and zip. Set ANDROID_HOME, SIGN_FILE (own keystore) and SIGN_PASSWORD
+outside the repository and run bash build.sh. The preview signing key
+is excluded. A different signer cannot update the preview in place.
+
+Local validation used the following checks from this directory.
+mkdir classes
+javac -d classes android/Commands.java android/Talk.java android/Policy.java tests/*.java
+java -ea -cp classes in.divith.auraremote.Check
+java -ea -cp classes in.divith.auraremote.Conversation
+java -ea -cp classes in.divith.auraremote.PolicyCheck
+python -B -m unittest discover -s tests -v
+ruff check windows tests
+apksigner verify --verbose Aura-Remote.apk
+zipalign -c 4 Aura-Remote.apk
+
+57 JVM assertions and 16 Python tests passed on Linux. Include pystray
+and Pillow to run the dummy tray test. The loopback HTTP test uses mock
+identity headers and the Windows calls are simulated. Android OS services,
+Windows shell, Tailscale connectivity and mail delivery require field tests.
