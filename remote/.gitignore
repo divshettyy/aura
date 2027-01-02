@@ -1,0 +1,6 @@
+*.p12
+*.jks
+*.keystore
+*.idsig
+/Aura-Remote.apk
+/classes/

@@ -11,6 +11,16 @@
 
 ---
 
+## Aura Remote 2 for Android and Windows
+
+[Android APK](https://github.com/divshettyy/aura/raw/main/remote/downloads/Aura-Remote-0.2.0.apk) · [Windows companion and source](https://github.com/divshettyy/aura/raw/main/remote/downloads/Aura-Windows-0.2.0.zip) · [Pairing guide](remote/START-HERE.txt) · [SHA-256 checksums](remote/SHA256SUMS)
+
+This optional preview runs separately from the desktop assistant. Pair Android 9+ and Windows 10/11 through Tailscale. Extract the ZIP, run `windows/Aura Tray.cmd`, then open **Pairing details** from the tray. The APK installs alongside the first preview and requires fresh pairing.
+
+Use push-to-talk for media, battery status, reminders and notes. The phone can speak results, queue ideas offline and notify you when you mark an Aura task done on Windows. The phone uses Android biometrics for selected actions. Muse requests open a draft in your email app for you to review and send from a verified address. Replies stay in Muse or email.
+
+The laptop must be awake and running the companion. Background alerts may be delayed. Physical phone, Windows tray and mobile-data checks are still pending. See the [source and build notes](remote/BUILD.txt).
+
 ## Features
 
 | Feature | Detail |
